@@ -1,6 +1,6 @@
 /**
  * Siringo Barber Clientes · App
- * Vista cliente (tarjeta de 9 cortes + 1 gratis) + panel administrativo.
+ * Vista cliente (tarjeta de 5 cortes + 1 gratis) + panel administrativo.
  * La seguridad real está en Supabase (RLS + funciones); esta capa solo
  * muestra u oculta pantallas según el rol que devuelve el servidor.
  */
@@ -16,8 +16,8 @@
     ultimoToque = ahora;
   }, { passive: false });
 
-  const CFG = Object.assign({ SELLOS_META: 10, EMAIL_DOMAIN: 'clientes.siringo.app' }, window.SIRINGO_CONFIG || {});
-  const META = CFG.SELLOS_META;   // casilleros de la tarjeta (el último es el regalo)
+  const CFG = Object.assign({ EMAIL_DOMAIN: 'clientes.siringo.app' }, window.SIRINGO_CONFIG || {});
+  const META = 6;                 // casilleros de la tarjeta (el último es el regalo); fijo, igual que en la base de datos
   const PAGOS = META - 1;         // cortes pagos que hacen falta: el siguiente es GRATIS
   const USA_SUPABASE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
 
@@ -213,7 +213,8 @@
       <section class="login-card">
         <img class="brand-logo" src="/logo.png" alt="" width="490" height="401">
         <h1 class="sr-only">Siringo Barber</h1>
-        <p class="brand-sub">Tu tarjeta de fidelidad: 9 cortes y el 10° es <b style="color:var(--purple3)">GRATIS</b>.</p>
+        ${promo()}
+        <p class="brand-sub">Tu tarjeta de fidelidad: 5 cortes y el 6° es <b style="color:var(--purple3)">GRATIS</b>.</p>
         <form data-form="login" novalidate>
           <div class="field"><label class="lbl" for="usuario">Usuario</label>
             <input id="usuario" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tu usuario" required></div>
@@ -272,6 +273,12 @@
       <div class="hd">${fmtFecha(m.creado_en)}<br>${fmtHora(m.creado_en)}</div></li>`;
   }
 
+  const PROMO = 'Llevando a un amigo o cliente nuevo, la tarifa vale x2 para ambos';
+  function promo() {
+    return `<aside class="promo" aria-label="Promoción"><span class="promo-x2" aria-hidden="true">x2</span>
+      <div class="promo-t"><b>¡Traé a un amigo!</b><span>${PROMO}.</span></div></aside>`;
+  }
+
   function renderCliente(animar) {
     const d = S.card, completa = d.estado === 'completa';
     const sellos = Math.min(d.sellos, PAGOS);
@@ -300,7 +307,7 @@
         <div class="hello"><div class="eyebrow">Tu tarjeta de fidelidad</div><h1>Hola, ${esc(nombre)}</h1></div>
         <section class="loyal${completa ? ' done' : ''}" aria-label="Tarjeta de fidelidad">
           <div class="wm">${ico('blade')}</div>
-          <div class="loyal-head"><div><div class="t1">Siringo Barber</div><div class="t2">9 cortes + 1 gratis</div></div>${badge}</div>
+          <div class="loyal-head"><div><div class="t1">Siringo Barber</div><div class="t2">5 cortes + 1 gratis</div></div>${badge}</div>
           <div class="counter"><span class="n" id="count" aria-label="${sellos} de ${PAGOS} cortes">${animar && !reduced() ? 0 : sellos}</span><span class="of">/ ${PAGOS}</span></div>
           <div class="counter-lbl">Cortes en esta tarjeta</div>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${PAGOS}" aria-valuenow="${sellos}"><i id="bar-fill"></i></div>
@@ -308,6 +315,7 @@
           <div class="reward${completa ? ' unlocked' : ''}"><span class="rico">${ico(completa ? 'gift' : 'lock')}</span>
             <div><b>Corte GRATIS</b><small>${esc(msg)}</small></div></div>
         </section>
+        ${promo()}
         <div class="tiles">
           <div class="tile"><div class="v">${d.total_cortes}</div><div class="l">Cortes acumulados</div></div>
           <div class="tile"><div class="v sm">${d.ultimo_corte ? fmtFecha(d.ultimo_corte) : '—'}</div><div class="l">Último corte</div>${d.ultimo_corte ? `<div class="s">${hace(d.ultimo_corte)}</div>` : ''}</div>
@@ -590,7 +598,7 @@
 
   function mensajeCredenciales(nombre, usuario, clave) {
     const url = location.origin;
-    return `¡Hola ${nombre.split(' ')[0]}! 💈 Ya tenés tu tarjeta de fidelidad de Siringo Barber: cada corte suma un sello y después de 9 cortes el 10° es GRATIS.\n\nIngresá en ${url}\nUsuario: ${usuario}\nContraseña: ${clave}`;
+    return `¡Hola ${nombre.split(' ')[0]}! 💈 Ya tenés tu tarjeta de fidelidad de Siringo Barber: cada corte suma un sello y después de 5 cortes el 6° es GRATIS.\n\nIngresá en ${url}\nUsuario: ${usuario}\nContraseña: ${clave}`;
   }
   function sheetCredenciales(nombre, usuario, clave, tel, esNuevo) {
     const wa = waLink(tel, mensajeCredenciales(nombre, usuario, clave));

@@ -8,7 +8,7 @@
 
   const DB_KEY = 'siringo_demo_db_v1';
   const SES_KEY = 'siringo_demo_session_v1';
-  const META = 9; // cortes pagos; el 10° es gratis
+  const META = 5; // cortes pagos; el 6° es gratis
 
   const fail = (m) => { throw new Error(m); };
   const delay = (ms = 140) => new Promise((r) => setTimeout(r, ms));
@@ -31,23 +31,23 @@
     perfil('admin', 'admin1234', 'Siringo', 'admin');
 
     const juan = perfil('juan', 'juan1234', 'Juan Pérez', 'cliente', '1155550101');
-    const tj = tarjeta(juan.id, 7, 'en_curso');
-    [75, 61, 48, 33, 20, 9, 2].forEach((ago, i) => mov(juan.id, tj, 'sello_agregado', i + 1, ago));
+    const tj = tarjeta(juan.id, 3, 'en_curso');
+    [33, 20, 2].forEach((ago, i) => mov(juan.id, tj, 'sello_agregado', i + 1, ago));
 
     const maria = perfil('maria', 'maria1234', 'María González', 'cliente', '1155550102');
-    const tm = tarjeta(maria.id, 9, 'completa');
-    [88, 74, 66, 55, 47, 38, 29, 21, 12, 4].forEach((ago, i) => mov(maria.id, tm, 'sello_agregado', i + 1, ago));
+    const tm = tarjeta(maria.id, 5, 'completa');
+    [47, 38, 21, 12, 4].forEach((ago, i) => mov(maria.id, tm, 'sello_agregado', i + 1, ago));
     tm.completada_en = dias(4);
 
     const pedro = perfil('pedro', 'pedro1234', 'Pedro Álvarez', 'cliente');
-    const tp = tarjeta(pedro.id, 3, 'en_curso');
-    [40, 22, 6].forEach((ago, i) => mov(pedro.id, tp, 'sello_agregado', i + 1, ago));
+    const tp = tarjeta(pedro.id, 2, 'en_curso');
+    [22, 6].forEach((ago, i) => mov(pedro.id, tp, 'sello_agregado', i + 1, ago));
 
     const lucas = perfil('lucas', 'lucas1234', 'Lucas Romero', 'cliente', '1155550104');
-    const old = tarjeta(lucas.id, 9, 'canjeada');
+    const old = tarjeta(lucas.id, 5, 'canjeada');
     old.canjeada_en = dias(30);
-    [150, 130, 118, 104, 92, 80, 71, 60, 49].forEach((ago, i) => mov(lucas.id, old, 'sello_agregado', i + 1, ago));
-    mov(lucas.id, old, 'premio_canjeado', 9, 30);
+    [110, 92, 71, 49, 33].forEach((ago, i) => mov(lucas.id, old, 'sello_agregado', i + 1, ago));
+    mov(lucas.id, old, 'premio_canjeado', 5, 30);
     const nueva = tarjeta(lucas.id, 1, 'en_curso');
     mov(lucas.id, nueva, 'sello_agregado', 1, 11);
 

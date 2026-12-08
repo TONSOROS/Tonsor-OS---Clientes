@@ -242,8 +242,8 @@ begin
 
   update public.tarjetas
      set sellos        = sellos + 1,
-         estado        = case when sellos + 1 >= 9 then 'completa' else 'en_curso' end,
-         completada_en = case when sellos + 1 >= 9 then now() else null end
+         estado        = case when sellos + 1 >= 5 then 'completa' else 'en_curso' end,
+         completada_en = case when sellos + 1 >= 5 then now() else null end
    where id = t.id
    returning * into t;
 

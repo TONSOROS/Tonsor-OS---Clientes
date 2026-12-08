@@ -285,7 +285,8 @@ input:focus { outline: none; border-color: var(--purple2); background: var(--sur
 .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--purple), var(--purple3)); box-shadow: 0 0 14px var(--purple-55); transition: width 1.1s 0.25s var(--ease-out); }
 .loyal.done .bar i { background: linear-gradient(90deg, #2bb866, var(--green)); box-shadow: 0 0 14px rgba(62, 207, 122, 0.55); }
 
-.stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; }
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; justify-items: center; }
+.stamps .stamp-cell { width: min(100%, 92px); }
 .stamp-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .stamp {
   width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
@@ -491,3 +492,21 @@ input:focus { outline: none; border-color: var(--purple2); background: var(--sur
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ───────────── Cartel de promoción (amigo / cliente nuevo) ───────────── */
+.promo {
+  position: relative; display: flex; align-items: center; gap: 14px; margin: 16px 0; padding: 14px 16px;
+  border-radius: var(--r, 16px); overflow: hidden; color: #fff;
+  background: linear-gradient(120deg, #6d1fd6 0%, #b03cff 55%, #ff7a18 130%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 30px rgba(155, 77, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: promoPulse 2.8s ease-in-out infinite;
+}
+.promo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%); transform: translateX(-120%); animation: promoShine 3.6s ease-in-out infinite; pointer-events: none; }
+.promo-x2 { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #fff; color: #7a1fe0; font-family: var(--display); font-size: 30px; line-height: 1; letter-spacing: 1px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); transform: rotate(-8deg); }
+.promo-t b { display: block; font-family: var(--heading); font-weight: 800; font-size: 17px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; }
+.promo-t span { display: block; margin-top: 3px; font-size: 14px; line-height: 1.3; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
+.login .promo, .login-card .promo { margin: 0 0 6px; }
+@keyframes promoShine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes promoPulse { 0%, 100% { box-shadow: 0 8px 30px rgba(155, 77, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); } 50% { box-shadow: 0 10px 38px rgba(255, 122, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35); } }
+@media (prefers-reduced-motion: reduce) { .promo, .promo::after { animation: none; } }
