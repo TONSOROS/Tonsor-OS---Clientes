@@ -10,8 +10,8 @@
  * NUNCA pegues acá la service_role key.
  */
 window.SIRINGO_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://kxpzwfslexyjwmrlbyyf.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4cHp3ZnNsZXh5andtcmxieXlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTc4NjQsImV4cCI6MjExMjI3Mzg2NH0.4lwZiPrHjpxlAwe9hrnpZFnNuSCu8f3Ue-7BiNZGAl8',
 
   // Los usuarios se convierten internamente en un email "usuario@dominio".
   // Debe coincidir con la variable EMAIL_DOMAIN de Vercel (si la cambiás).
