@@ -49,7 +49,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; } /* sin zoom por doble toque */
+* { touch-action: manipulation; }
+input, textarea, select { font-size: 16px !important; } /* iOS hace zoom al enfocar si es menor a 16px */
 body {
   background: var(--bg);
   color: var(--text);

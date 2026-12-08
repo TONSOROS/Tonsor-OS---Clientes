@@ -7,6 +7,15 @@
 (function () {
   'use strict';
 
+  // iOS: sin zoom por pellizco ni por doble toque (el CSS y el viewport cubren el resto)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+  let ultimoToque = 0;
+  document.addEventListener('touchend', (e) => {
+    const ahora = Date.now();
+    if (ahora - ultimoToque < 350 && !(e.target.closest && e.target.closest('input, textarea, select'))) e.preventDefault();
+    ultimoToque = ahora;
+  }, { passive: false });
+
   const CFG = Object.assign({ SELLOS_META: 10, EMAIL_DOMAIN: 'clientes.siringo.app' }, window.SIRINGO_CONFIG || {});
   const META = CFG.SELLOS_META;   // casilleros de la tarjeta (el último es el regalo)
   const PAGOS = META - 1;         // cortes pagos que hacen falta: el siguiente es GRATIS
