@@ -20,14 +20,15 @@ function checkEnv() {
   if (!SUPABASE_URL || !ANON || !SERVICE) throw new HttpError(500, 'Faltan variables de entorno en el servidor');
 }
 
-// Las claves nuevas de Supabase (sb_secret_...) no son JWT: van solo en "apikey".
-const bearer = (k) => (/^eyJ/.test(k || '') ? { Authorization: `Bearer ${k}` } : {});
-
 /** Llamada a Supabase (la base de la app de clientes) con la service_role. */
 async function supa(path, { method = 'GET', body, headers = {} } = {}) {
+  const h = { apikey: SERVICE, 'Content-Type': 'application/json', ...headers };
+  // Las claves legacy (JWT, "eyJ...") van también como Bearer. Las nuevas (sb_secret_...) NO son JWT
+  // y Supabase las rechaza si se mandan como Bearer.
+  if (/^eyJ/.test(SERVICE)) h.Authorization = `Bearer ${SERVICE}`;
   const res = await fetch(SUPABASE_URL + path, {
     method,
-    headers: { apikey: SERVICE, ...bearer(SERVICE), 'Content-Type': 'application/json', ...headers },
+    headers: h,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -45,12 +46,12 @@ async function requireUser(req) {
   const user = await u.json();
   const r = await supa(`/rest/v1/perfiles?id=eq.${encodeURIComponent(user.id)}&select=id,rol,activo`);
   if (!r.ok) {
-    // La sesión es válida pero el servidor no puede leer la base: casi siempre es la service_role mal cargada
+    // No es "cuenta inactiva": el servidor no pudo leer la base (clave equivocada, tabla faltante, etc.)
+    console.error('[requireUser] lectura de perfiles falló', r.status, JSON.stringify(r.data));
     throw new HttpError(500, 'El servidor no puede leer la base de datos. Revisá SUPABASE_SERVICE_ROLE_KEY en Vercel (tiene que ser la clave service_role / secret del proyecto de la app de clientes).');
   }
   const perfil = Array.isArray(r.data) ? r.data[0] : null;
-  if (!perfil) throw new HttpError(403, 'Tu usuario no tiene perfil en la base. Contactá al administrador.');
-  if (!perfil.activo) throw new HttpError(403, 'Cuenta inactiva');
+  if (!perfil || !perfil.activo) throw new HttpError(403, 'Cuenta inactiva');
   return { user, perfil };
 }
 
