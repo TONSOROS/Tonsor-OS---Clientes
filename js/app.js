@@ -273,7 +273,7 @@
       <div class="hd">${fmtFecha(m.creado_en)}<br>${fmtHora(m.creado_en)}</div></li>`;
   }
 
-  const PROMO = 'Llevando a un amigo o cliente nuevo, la tarifa vale x2 para ambos';
+  const PROMO = 'Llevando a un amigo nuevo en la barberia, la tarifa vale x2 para ambos';
   function promo() {
     return `<aside class="promo" aria-label="Promoción"><span class="promo-x2" aria-hidden="true">x2</span>
       <div class="promo-t"><b>¡Traé a un amigo!</b><span>${PROMO}.</span></div></aside>`;
