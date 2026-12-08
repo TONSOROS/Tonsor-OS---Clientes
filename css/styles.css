@@ -219,6 +219,9 @@ input:focus { outline: none; border-color: var(--purple2); background: var(--sur
   box-shadow: 0 8px 28px var(--purple-55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .brand-mark .ico { width: 30px; height: 30px; transform: rotate(-20deg); }
+.brand-logo { display: block; width: min(300px, 80%); height: auto; margin: 0 auto 12px; filter: drop-shadow(0 8px 28px var(--purple-40)); animation: rise 0.6s var(--ease-out); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand-mini .logo { height: 48px; width: auto; display: block; flex-shrink: 0; }
 .brand-title { text-align: center; font-family: var(--display); font-weight: 400; font-size: 54px; line-height: 0.95; letter-spacing: 2px; }
 .brand-title span { display: block; font-family: var(--heading); font-weight: 700; font-size: 15px; letter-spacing: 8px; color: var(--purple3); margin-top: 6px; padding-left: 8px; }
 .brand-sub { text-align: center; color: var(--text2); font-size: 14px; margin: 14px 0 22px; }

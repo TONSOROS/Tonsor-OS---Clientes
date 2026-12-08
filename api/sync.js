@@ -184,19 +184,9 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); throw new HttpError(405, 'Método no permitido'); }
     checkEnv();
-    const { user, perfil } = await requireUser(req);
+    if (!T_URL || !T_KEY || !T_TOKEN) throw new HttpError(503, 'El puente con TONSOR OS no está configurado');
 
-    // Diagnóstico: solo el admin ve qué variable falta (nunca los valores)
-    const faltan = [];
-    if (!T_URL) faltan.push('TONSOR_SUPABASE_URL');
-    else if (!/^https?:\/\//.test(T_URL)) faltan.push('TONSOR_SUPABASE_URL (debe empezar con https://)');
-    if (!T_KEY) faltan.push('TONSOR_SUPABASE_ANON_KEY');
-    if (!T_TOKEN) faltan.push('TONSOR_BRIDGE_TOKEN');
-    if (faltan.length) {
-      throw new HttpError(503, perfil.rol === 'admin'
-        ? `Falta en Vercel: ${faltan.join(', ')}. Cargala en el entorno Production y hacé un Redeploy.`
-        : 'El puente con TONSOR OS no está configurado');
-    }
+    const { user, perfil } = await requireUser(req);
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const modo = body.modo;
 

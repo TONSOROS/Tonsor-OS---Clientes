@@ -23,7 +23,7 @@
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const ICONS = {
-    scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>',
+    blade: '<path d="M5 8l3-3h8l3 3v8l-3 3H8l-3-3z"/><rect x="9" y="10.5" width="6" height="3" rx="1.5"/>',
     gift: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
     lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
@@ -187,7 +187,7 @@
 
   /* ───────────── pantallas comunes ───────────── */
   const ribbon = () => (B && B.mode === 'demo' ? '<div class="demo-ribbon">Modo demo · los datos viven solo en este navegador</div>' : '');
-  const topbar = (extra, acciones) => `<header class="topbar"><div class="brand-mini"><span class="mk">${ico('scissors')}</span><div><b>SIRINGO</b><small>Barber</small></div>${extra || ''}</div><div class="top-actions">${acciones}</div></header>`;
+  const topbar = (extra, acciones) => `<header class="topbar"><div class="brand-mini"><img class="logo" src="/logo.png" alt="Siringo Barber" width="59" height="48">${extra || ''}</div><div class="top-actions">${acciones}</div></header>`;
 
   function renderLogin(error) {
     S.user = null; S.card = null; S.clientes = [];
@@ -201,8 +201,8 @@
       <div class="login-orb o1"></div><div class="login-orb o2"></div><div class="login-orb o3"></div>
       <div class="scan" style="top:20%"></div><div class="scan s2" style="top:60%"></div>
       <section class="login-card">
-        <div class="brand-mark">${ico('scissors')}</div>
-        <h1 class="brand-title">SIRINGO<span>BARBER</span></h1>
+        <img class="brand-logo" src="/logo.png" alt="" width="490" height="401">
+        <h1 class="sr-only">Siringo Barber</h1>
         <p class="brand-sub">Tu tarjeta de fidelidad: 10 cortes y el próximo es <b style="color:var(--purple3)">GRATIS</b>.</p>
         <form data-form="login" novalidate>
           <div class="field"><label class="lbl" for="usuario">Usuario</label>
@@ -252,7 +252,7 @@
 
   /* ───────────── VISTA CLIENTE ───────────── */
   function histItem(m, admin) {
-    let icon = 'scissors', cls = '', t = 'Corte registrado', s = `Sello ${m.sellos_despues}/${META}`;
+    let icon = 'blade', cls = '', t = 'Corte registrado', s = `Sello ${m.sellos_despues}/${META}`;
     if (m.tipo === 'sello_agregado' && m.anulado) { t = 'Corte anulado'; s = 'Corregido por el barbero'; cls = 'r'; icon = 'x'; }
     else if (m.tipo === 'sello_quitado') { icon = 'minus'; cls = 'r'; t = 'Sello quitado'; s = 'Corrección'; }
     else if (m.tipo === 'premio_canjeado') { icon = 'gift'; cls = 'g'; t = 'Corte gratis utilizado'; s = 'Tarjeta completada'; }
@@ -268,7 +268,7 @@
     let stamps = '';
     for (let i = 0; i < META; i++) {
       const on = i < d.sellos;
-      stamps += `<div class="stamp-cell" role="listitem"><div class="stamp${on ? ' on' : ''}" style="--i:${i}">${on ? ico('scissors') : i + 1}</div><span class="stamp-date">${on && d.fechas[i] ? fmtCorta(d.fechas[i]) : ''}</span></div>`;
+      stamps += `<div class="stamp-cell" role="listitem"><div class="stamp${on ? ' on' : ''}" style="--i:${i}">${on ? ico('blade') : i + 1}</div><span class="stamp-date">${on && d.fechas[i] ? fmtCorta(d.fechas[i]) : ''}</span></div>`;
     }
     const badge = completa ? '<span class="badge badge-green">Premio disponible</span>'
       : d.sellos === 0 ? '<span class="badge badge-gray">Tarjeta nueva</span>' : '<span class="badge badge-purple">En curso</span>';
@@ -284,7 +284,7 @@
       <div class="client-body">
         <div class="hello"><div class="eyebrow">Tu tarjeta de fidelidad</div><h1>Hola, ${esc(nombre)}</h1></div>
         <section class="loyal${completa ? ' done' : ''}" aria-label="Tarjeta de fidelidad">
-          <div class="wm">${ico('scissors')}</div>
+          <div class="wm">${ico('blade')}</div>
           <div class="loyal-head"><div><div class="t1">Siringo Barber</div><div class="t2">10 cortes = 1 corte gratis</div></div>${badge}</div>
           <div class="counter"><span class="n" id="count" aria-label="${d.sellos} de ${META} cortes">${animar && !reduced() ? 0 : d.sellos}</span><span class="of">/ ${META}</span></div>
           <div class="counter-lbl">Cortes en esta tarjeta</div>

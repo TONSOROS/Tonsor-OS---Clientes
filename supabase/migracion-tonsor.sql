@@ -24,6 +24,7 @@ create table if not exists public.ajustes (
 );
 alter table public.ajustes enable row level security;
 revoke all on public.ajustes from anon, authenticated;
+grant all on public.ajustes to service_role;
 
 -- ---------- Aplicar los cortes de TONSOR a la tarjeta ------------------
 -- Solo la ejecuta el servidor (service_role) desde /api/sync.

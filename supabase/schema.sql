@@ -65,6 +65,11 @@ alter table public.movimientos enable row level security;
 revoke all on public.perfiles, public.tarjetas, public.movimientos from anon, authenticated;
 grant select on public.perfiles to authenticated;
 
+-- El servidor (api/*.js) usa service_role. En proyectos nuevos de Supabase no siempre
+-- tiene permisos sobre tablas creadas por SQL, así que se los damos explícitamente.
+grant usage on schema public to service_role;
+grant all on public.perfiles, public.tarjetas, public.movimientos to service_role;
+
 -- Cada usuario lee únicamente su propia fila. Sin políticas de escritura.
 drop policy if exists perfiles_select_propio on public.perfiles;
 create policy perfiles_select_propio on public.perfiles
