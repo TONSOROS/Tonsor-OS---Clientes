@@ -20,11 +20,14 @@ function checkEnv() {
   if (!SUPABASE_URL || !ANON || !SERVICE) throw new HttpError(500, 'Faltan variables de entorno en el servidor');
 }
 
+// Las claves nuevas de Supabase (sb_secret_...) no son JWT: van solo en "apikey".
+const bearer = (k) => (/^eyJ/.test(k || '') ? { Authorization: `Bearer ${k}` } : {});
+
 /** Llamada a Supabase (la base de la app de clientes) con la service_role. */
 async function supa(path, { method = 'GET', body, headers = {} } = {}) {
   const res = await fetch(SUPABASE_URL + path, {
     method,
-    headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, 'Content-Type': 'application/json', ...headers },
+    headers: { apikey: SERVICE, ...bearer(SERVICE), 'Content-Type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -41,8 +44,13 @@ async function requireUser(req) {
   if (!u.ok) throw new HttpError(401, 'Sesión inválida o vencida');
   const user = await u.json();
   const r = await supa(`/rest/v1/perfiles?id=eq.${encodeURIComponent(user.id)}&select=id,rol,activo`);
-  const perfil = r.ok && Array.isArray(r.data) ? r.data[0] : null;
-  if (!perfil || !perfil.activo) throw new HttpError(403, 'Cuenta inactiva');
+  if (!r.ok) {
+    // La sesión es válida pero el servidor no puede leer la base: casi siempre es la service_role mal cargada
+    throw new HttpError(500, 'El servidor no puede leer la base de datos. Revisá SUPABASE_SERVICE_ROLE_KEY en Vercel (tiene que ser la clave service_role / secret del proyecto de la app de clientes).');
+  }
+  const perfil = Array.isArray(r.data) ? r.data[0] : null;
+  if (!perfil) throw new HttpError(403, 'Tu usuario no tiene perfil en la base. Contactá al administrador.');
+  if (!perfil.activo) throw new HttpError(403, 'Cuenta inactiva');
   return { user, perfil };
 }
 
