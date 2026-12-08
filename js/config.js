@@ -21,7 +21,7 @@ window.SIRINGO_CONFIG = {
   // "corte" / "corte + barba" cargadas en TONSOR y se pueden importar clientes.
   // Requiere haber hecho la configuración de la sección "Vincular con TONSOR OS"
   // del README (script en TONSOR + variables en Vercel).
-  TONSOR_PUENTE: TRUE,
+  TONSOR_PUENTE: true,
 
   // Cortes necesarios para el premio (el esquema SQL está fijado en 10).
   SELLOS_META: 10,
