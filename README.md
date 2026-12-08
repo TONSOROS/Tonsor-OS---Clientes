@@ -1,6 +1,6 @@
 # Siringo Barber Clientes
 
-App de fidelización por QR: tarjeta de 10 sellos, el siguiente corte es gratis.
+App de fidelización por QR: tarjeta de 9 cortes + regalo, el siguiente corte es gratis.
 HTML + CSS + JS puro, base de datos y login en **Supabase**, alojada en **Vercel**.
 Tiene su propio Supabase (logins y tarjetas), y se **vincula con TONSOR OS en modo solo lectura**: toma tus clientes y los cortes cargados allá para sumar los sellos solos. TONSOR OS no se modifica (solo se agrega 1 tabla y 1 función nuevas) y los clientes nunca tocan su base.
 

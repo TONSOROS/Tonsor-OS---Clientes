@@ -1,7 +1,7 @@
 {
   "name": "Siringo Barber Clientes",
   "short_name": "Siringo",
-  "description": "Tarjeta de fidelidad de Siringo Barber: 10 cortes y el próximo es gratis.",
+  "description": "Tarjeta de fidelidad de Siringo Barber: 9 cortes y el 10° es gratis.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

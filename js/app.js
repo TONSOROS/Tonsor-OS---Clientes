@@ -1,6 +1,6 @@
 /**
  * Siringo Barber Clientes · App
- * Vista cliente (tarjeta de 10 sellos) + panel administrativo.
+ * Vista cliente (tarjeta de 9 cortes + 1 gratis) + panel administrativo.
  * La seguridad real está en Supabase (RLS + funciones); esta capa solo
  * muestra u oculta pantallas según el rol que devuelve el servidor.
  */
@@ -8,7 +8,8 @@
   'use strict';
 
   const CFG = Object.assign({ SELLOS_META: 10, EMAIL_DOMAIN: 'clientes.siringo.app' }, window.SIRINGO_CONFIG || {});
-  const META = CFG.SELLOS_META;
+  const META = CFG.SELLOS_META;   // casilleros de la tarjeta (el último es el regalo)
+  const PAGOS = META - 1;         // cortes pagos que hacen falta: el siguiente es GRATIS
   const USA_SUPABASE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
 
   const puente = () => !!(CFG.TONSOR_PUENTE && B && B.mode === 'supabase');
@@ -203,7 +204,7 @@
       <section class="login-card">
         <img class="brand-logo" src="/logo.png" alt="" width="490" height="401">
         <h1 class="sr-only">Siringo Barber</h1>
-        <p class="brand-sub">Tu tarjeta de fidelidad: 10 cortes y el próximo es <b style="color:var(--purple3)">GRATIS</b>.</p>
+        <p class="brand-sub">Tu tarjeta de fidelidad: 9 cortes y el 10° es <b style="color:var(--purple3)">GRATIS</b>.</p>
         <form data-form="login" novalidate>
           <div class="field"><label class="lbl" for="usuario">Usuario</label>
             <input id="usuario" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tu usuario" required></div>
@@ -252,7 +253,7 @@
 
   /* ───────────── VISTA CLIENTE ───────────── */
   function histItem(m, admin) {
-    let icon = 'blade', cls = '', t = 'Corte registrado', s = `Sello ${m.sellos_despues}/${META}`;
+    let icon = 'blade', cls = '', t = 'Corte registrado', s = `Sello ${m.sellos_despues}/${PAGOS}`;
     if (m.tipo === 'sello_agregado' && m.anulado) { t = 'Corte anulado'; s = 'Corregido por el barbero'; cls = 'r'; icon = 'x'; }
     else if (m.tipo === 'sello_quitado') { icon = 'minus'; cls = 'r'; t = 'Sello quitado'; s = 'Corrección'; }
     else if (m.tipo === 'premio_canjeado') { icon = 'gift'; cls = 'g'; t = 'Corte gratis utilizado'; s = 'Tarjeta completada'; }
@@ -264,16 +265,21 @@
 
   function renderCliente(animar) {
     const d = S.card, completa = d.estado === 'completa';
-    const faltan = Math.max(0, META - d.sellos);
+    const sellos = Math.min(d.sellos, PAGOS);
+    const faltan = Math.max(0, PAGOS - sellos);
     let stamps = '';
     for (let i = 0; i < META; i++) {
-      const on = i < d.sellos;
+      if (i === META - 1) { // último casillero: el regalo (corte GRATIS)
+        stamps += `<div class="stamp-cell" role="listitem"><div class="stamp gift${completa ? ' on' : ''}" style="--i:${i}" aria-label="Corte gratis">${ico('gift')}</div><span class="stamp-date gift-lbl">${completa ? '¡Gratis!' : 'Gratis'}</span></div>`;
+        continue;
+      }
+      const on = i < sellos;
       stamps += `<div class="stamp-cell" role="listitem"><div class="stamp${on ? ' on' : ''}" style="--i:${i}">${on ? ico('blade') : i + 1}</div><span class="stamp-date">${on && d.fechas[i] ? fmtCorta(d.fechas[i]) : ''}</span></div>`;
     }
     const badge = completa ? '<span class="badge badge-green">Premio disponible</span>'
-      : d.sellos === 0 ? '<span class="badge badge-gray">Tarjeta nueva</span>' : '<span class="badge badge-purple">En curso</span>';
+      : sellos === 0 ? '<span class="badge badge-gray">Tarjeta nueva</span>' : '<span class="badge badge-purple">En curso</span>';
     const msg = completa ? '¡Ya ganaste tu corte GRATIS! Mostrá esta pantalla en tu próxima visita.'
-      : d.sellos === 0 ? 'Empezá a sumar: cada corte es un sello.'
+      : sellos === 0 ? 'Empezá a sumar: cada corte es un sello.'
         : faltan === 1 ? '¡Te falta 1 corte para tu corte GRATIS!' : `Te faltan ${faltan} cortes para tu corte GRATIS.`;
     const nombre = (d.perfil.nombre || '').split(' ')[0];
 
@@ -285,10 +291,10 @@
         <div class="hello"><div class="eyebrow">Tu tarjeta de fidelidad</div><h1>Hola, ${esc(nombre)}</h1></div>
         <section class="loyal${completa ? ' done' : ''}" aria-label="Tarjeta de fidelidad">
           <div class="wm">${ico('blade')}</div>
-          <div class="loyal-head"><div><div class="t1">Siringo Barber</div><div class="t2">10 cortes = 1 corte gratis</div></div>${badge}</div>
-          <div class="counter"><span class="n" id="count" aria-label="${d.sellos} de ${META} cortes">${animar && !reduced() ? 0 : d.sellos}</span><span class="of">/ ${META}</span></div>
+          <div class="loyal-head"><div><div class="t1">Siringo Barber</div><div class="t2">9 cortes + 1 gratis</div></div>${badge}</div>
+          <div class="counter"><span class="n" id="count" aria-label="${sellos} de ${PAGOS} cortes">${animar && !reduced() ? 0 : sellos}</span><span class="of">/ ${PAGOS}</span></div>
           <div class="counter-lbl">Cortes en esta tarjeta</div>
-          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${META}" aria-valuenow="${d.sellos}"><i id="bar-fill"></i></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${PAGOS}" aria-valuenow="${sellos}"><i id="bar-fill"></i></div>
           <div class="stamps" role="list" aria-label="Sellos">${stamps}</div>
           <div class="reward${completa ? ' unlocked' : ''}"><span class="rico">${ico(completa ? 'gift' : 'lock')}</span>
             <div><b>Corte GRATIS</b><small>${esc(msg)}</small></div></div>
@@ -303,10 +309,10 @@
         <p class="fine">Los sellos los carga tu barbero después de cada corte. Si ves algún error, avisale.</p>
       </div></div>`;
 
-    requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#bar-fill'); if (b) b.style.width = (d.sellos / META * 100) + '%'; }));
-    if (animar && !reduced() && d.sellos > 0) {
-      const el = $('#count'), t0 = performance.now(), dur = 700 + d.sellos * 60;
-      (function tick(t) { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(d.sellos * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#bar-fill'); if (b) b.style.width = (sellos / PAGOS * 100) + '%'; }));
+    if (animar && !reduced() && sellos > 0) {
+      const el = $('#count'), t0 = performance.now(), dur = 700 + sellos * 60;
+      (function tick(t) { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(sellos * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
     } else if (animar && !reduced()) { const el = $('#count'); if (el) el.textContent = '0'; }
   }
 
@@ -342,7 +348,7 @@
   /* ───────────── VISTA ADMIN ───────────── */
   async function cargarClientes() { S.clientes = await B.admin.listar(); }
 
-  function segs(n) { let h = ''; for (let i = 0; i < META; i++) h += `<i class="${i < n ? 'on' : ''}"></i>`; return `<div class="segs" aria-hidden="true">${h}</div>`; }
+  function segs(n) { let h = ''; for (let i = 0; i < PAGOS; i++) h += `<i class="${i < n ? 'on' : ''}"></i>`; return `<div class="segs" aria-hidden="true">${h}</div>`; }
   const estadoBadge = (c) => c.estado === 'completa' ? '<span class="badge badge-green">Premio disponible</span>'
     : c.sellos === 0 ? '<span class="badge badge-gray">Tarjeta nueva</span>' : '<span class="badge badge-purple">En curso</span>';
 
@@ -404,7 +410,7 @@
         <button class="cli-main" data-action="detalle" data-id="${esc(c.id)}" aria-label="Ver detalle de ${esc(c.nombre)}">
           <span class="avatar">${esc(inicial(c.nombre))}</span>
           <span class="cli-info"><b>${esc(c.nombre)}${c.vinculado ? '<span class="tag-t" title="Vinculado a TONSOR OS">TONSOR</span>' : ''}</b><small>@${esc(c.usuario)} · ${c.ultimo_corte ? 'último corte ' + hace(c.ultimo_corte) : 'sin cortes aún'}</small></span>
-          <span class="cli-count">${c.sellos}<small>/${META}</small></span>
+          <span class="cli-count">${c.sellos}<small>/${PAGOS}</small></span>
         </button>
         ${segs(c.sellos)}
         <div class="cli-actions">${accion}<button class="btn btn-ghost" data-action="detalle" data-id="${esc(c.id)}">Detalle</button></div>
@@ -432,8 +438,8 @@
       const r = await B.admin.sello(id, nota);
       await cargarClientes(); rerenderAdmin();
       if (desdeSheet) await abrirDetalle(id);
-      if (r.estado === 'completa') toast(`¡${c.nombre} completó los ${META} cortes! Premio disponible`, 'success');
-      else toast(`+1 sello para ${c.nombre} (${r.sellos}/${META})`, 'success', { undo: () => deshacer(id) });
+      if (r.estado === 'completa') toast(`¡${c.nombre} completó los ${PAGOS} cortes! Premio disponible`, 'success');
+      else toast(`+1 sello para ${c.nombre} (${r.sellos}/${PAGOS})`, 'success', { undo: () => deshacer(id) });
     } catch (e) { falla(e); }
   }
   async function deshacer(id) {
@@ -442,12 +448,12 @@
   async function accionQuitar(id, nota) {
     const c = cliente(id); if (!c) return;
     if (c.sellos <= 0) { toast('Esta tarjeta no tiene sellos para quitar', 'error'); return; }
-    if (!(await confirmar({ titulo: 'Quitar un sello', texto: `Se le quitará el último sello a ${c.nombre} (quedará en ${c.sellos - 1}/${META}). Usalo solo para corregir errores.`, ok: 'Quitar sello', peligro: true }))) return;
+    if (!(await confirmar({ titulo: 'Quitar un sello', texto: `Se le quitará el último sello a ${c.nombre} (quedará en ${c.sellos - 1}/${PAGOS}). Usalo solo para corregir errores.`, ok: 'Quitar sello', peligro: true }))) return;
     try { await B.admin.quitarSello(id, nota); await cargarClientes(); rerenderAdmin(); await abrirDetalle(id); toast('Sello quitado'); } catch (e) { falla(e); }
   }
   async function accionCanjear(id, nota, desdeSheet) {
     const c = cliente(id); if (!c) return;
-    if (!(await confirmar({ titulo: 'Corte gratis utilizado', texto: `¿Confirmás que ${c.nombre} usó su corte gratis? Se cierra la tarjeta y empieza una nueva en 0/${META}.`, ok: 'Sí, marcar usado' }))) return;
+    if (!(await confirmar({ titulo: 'Corte gratis utilizado', texto: `¿Confirmás que ${c.nombre} usó su corte gratis? Se cierra la tarjeta y empieza una nueva en 0/${PAGOS}.`, ok: 'Sí, marcar usado' }))) return;
     try {
       await B.admin.canjear(id, nota); await cargarClientes(); rerenderAdmin();
       if (desdeSheet) await abrirDetalle(id);
@@ -464,7 +470,7 @@
     return `<div class="grab"></div>
       <div class="sheet-head"><div><h2>${esc(c.nombre)}</h2><small>@${esc(c.usuario)}${c.telefono ? ' · ' + esc(c.telefono) : ''}</small></div>
         <button class="icon-btn" data-action="cerrar" aria-label="Cerrar">${ico('x')}</button></div>
-      <div class="d-prog"><div class="big">${c.sellos}<small>/${META}</small></div>${segs(c.sellos)}</div>
+      <div class="d-prog"><div class="big">${c.sellos}<small>/${PAGOS}</small></div>${segs(c.sellos)}</div>
       <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${estadoBadge(c)}${c.activo ? '' : '<span class="badge badge-red">Cuenta desactivada</span>'}</div>
       ${vinculoHint(c)}
       <div class="d-grid"><div><b>${c.total_cortes}</b><span>Cortes</span></div><div><b>${c.premios_canjeados}</b><span>Premios</span></div><div><b>${c.ultimo_corte ? fmtCorta(c.ultimo_corte) : '—'}</b><span>Último</span></div></div>
@@ -506,7 +512,7 @@
   function sheetCliente(c) {
     const nuevo = !c;
     openSheet(`<div class="grab"></div>
-      <div class="sheet-head"><div><h2>${nuevo ? 'Nuevo cliente' : 'Editar cliente'}</h2><small>${nuevo ? 'Se crea su cuenta y su tarjeta de 10 sellos' : '@' + esc(c.usuario)}</small></div>
+      <div class="sheet-head"><div><h2>${nuevo ? 'Nuevo cliente' : 'Editar cliente'}</h2><small>${nuevo ? 'Se crea su cuenta y su tarjeta de fidelidad' : '@' + esc(c.usuario)}</small></div>
         <button class="icon-btn" data-action="cerrar" aria-label="Cerrar">${ico('x')}</button></div>
       <form data-form="cliente" novalidate>
         <input type="hidden" name="id" value="${nuevo ? '' : esc(c.id)}">
@@ -575,7 +581,7 @@
 
   function mensajeCredenciales(nombre, usuario, clave) {
     const url = location.origin;
-    return `¡Hola ${nombre.split(' ')[0]}! 💈 Ya tenés tu tarjeta de fidelidad de Siringo Barber: cada corte suma un sello y al 10° tu corte es GRATIS.\n\nIngresá en ${url}\nUsuario: ${usuario}\nContraseña: ${clave}`;
+    return `¡Hola ${nombre.split(' ')[0]}! 💈 Ya tenés tu tarjeta de fidelidad de Siringo Barber: cada corte suma un sello y después de 9 cortes el 10° es GRATIS.\n\nIngresá en ${url}\nUsuario: ${usuario}\nContraseña: ${clave}`;
   }
   function sheetCredenciales(nombre, usuario, clave, tel, esNuevo) {
     const wa = waLink(tel, mensajeCredenciales(nombre, usuario, clave));

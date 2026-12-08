@@ -8,7 +8,7 @@
 
   const DB_KEY = 'siringo_demo_db_v1';
   const SES_KEY = 'siringo_demo_session_v1';
-  const META = 10;
+  const META = 9; // cortes pagos; el 10° es gratis
 
   const fail = (m) => { throw new Error(m); };
   const delay = (ms = 140) => new Promise((r) => setTimeout(r, ms));
@@ -35,7 +35,7 @@
     [75, 61, 48, 33, 20, 9, 2].forEach((ago, i) => mov(juan.id, tj, 'sello_agregado', i + 1, ago));
 
     const maria = perfil('maria', 'maria1234', 'María González', 'cliente', '1155550102');
-    const tm = tarjeta(maria.id, 10, 'completa');
+    const tm = tarjeta(maria.id, 9, 'completa');
     [88, 74, 66, 55, 47, 38, 29, 21, 12, 4].forEach((ago, i) => mov(maria.id, tm, 'sello_agregado', i + 1, ago));
     tm.completada_en = dias(4);
 
@@ -44,10 +44,10 @@
     [40, 22, 6].forEach((ago, i) => mov(pedro.id, tp, 'sello_agregado', i + 1, ago));
 
     const lucas = perfil('lucas', 'lucas1234', 'Lucas Romero', 'cliente', '1155550104');
-    const old = tarjeta(lucas.id, 10, 'canjeada');
+    const old = tarjeta(lucas.id, 9, 'canjeada');
     old.canjeada_en = dias(30);
-    [150, 130, 118, 104, 92, 80, 71, 60, 49, 38].forEach((ago, i) => mov(lucas.id, old, 'sello_agregado', i + 1, ago));
-    mov(lucas.id, old, 'premio_canjeado', 10, 30);
+    [150, 130, 118, 104, 92, 80, 71, 60, 49].forEach((ago, i) => mov(lucas.id, old, 'sello_agregado', i + 1, ago));
+    mov(lucas.id, old, 'premio_canjeado', 9, 30);
     const nueva = tarjeta(lucas.id, 1, 'en_curso');
     mov(lucas.id, nueva, 'sello_agregado', 1, 11);
 

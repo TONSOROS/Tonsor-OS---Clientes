@@ -291,6 +291,11 @@ input:focus { outline: none; border-color: var(--purple2); background: var(--sur
   font-family: var(--display); font-size: 22px; color: var(--text3); letter-spacing: 1px;
 }
 .stamp .ico { width: 46%; height: 46%; transform: rotate(-20deg); }
+.stamp.gift { border: 1.5px dashed var(--purple3); color: var(--purple3); background: rgba(155, 77, 255, 0.08); }
+.stamp.gift .ico { width: 52%; height: 52%; transform: none; }
+.stamp.gift.on { color: #fff; border-style: solid; }
+.stamp-date.gift-lbl { color: var(--purple3); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.loyal.done .stamp-date.gift-lbl { color: var(--green); }
 .stamp.on {
   border: 1.5px solid var(--purple3); color: #fff;
   background: radial-gradient(circle at 30% 25%, var(--purple3), var(--purple) 70%);

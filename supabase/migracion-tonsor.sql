@@ -111,8 +111,8 @@ begin
       if found then
         update public.tarjetas
            set sellos = sellos + 1,
-               estado = case when sellos + 1 >= 10 then 'completa' else 'en_curso' end,
-               completada_en = case when sellos + 1 >= 10 then v_ts else null end
+               estado = case when sellos + 1 >= 9 then 'completa' else 'en_curso' end,
+               completada_en = case when sellos + 1 >= 9 then v_ts else null end
          where id = t.id;
         v_nuevos := v_nuevos + 1;
       end if;
